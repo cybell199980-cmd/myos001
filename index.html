@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>별빛 은하수 - 회원가입 및 로그인</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #00f2fe;
+      --secondary-color: #4facfe;
+      --accent-color: #8e2de2;
+      --bg-dark: #0a0b1e;
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --text-primary: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--bg-dark);
+      /* 오로라 배경 느낌의 그라데이션 */
+      background: linear-gradient(135deg, #0a0b1e 0%, #1a1b3a 50%, #0a0b1e 100%);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 별자리 효과를 위한 배경 장식 */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('https://www.transparenttextures.com/patterns/stardust.png');
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 450px;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .glass-container {
+      background: var(--glass-bg);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 30px;
+      text-align: center;
+      background: linear-gradient(to right, #ffffff, #a5f3fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--primary-color);
+      box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(45deg, var(--secondary-color), var(--accent-color));
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+      margin-top: 10px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    p {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <!-- 초기 로딩 메시지 -->
+    <div class="glass-container">
+      <h1 style="background: none; -webkit-text-fill-color: white;">로딩 중...</h1>
+    </div>
+  </div>
+
+  <!-- Supabase UMD Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    console.log('Script started');
+    const supabaseUrl = 'https://ouweyeuoeolfwgempeqw.supabase.co';
+    const supabaseAnonKey = 'sb_publishable_LTNeTYVUooRd6VwwuZQRng_Wu6oABc2';
+
+    let supabaseClient = null;
+    let currentUser = null;
+    const app = document.querySelector('#app');
+
+    function initSupabase() {
+      console.log('Initializing Supabase...');
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          supabaseClient = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+          console.log('Supabase initialized successfully');
+          return true;
+        }
+      } catch (e) {
+        console.error('Supabase init error:', e);
+      }
+      console.warn('Supabase not ready yet');
+      return false;
+    }
+
+    function render() {
+      console.log('Rendering... CurrentUser:', currentUser, 'SupabaseReady:', !!supabaseClient);
+
+      if (!supabaseClient) {
+        if (!initSupabase()) {
+          app.innerHTML = `
+                        <div class="glass-container">
+                            <h1>연결 중...</h1>
+                            <p style="text-align: center;">데이터베이스에 연결하고 있습니다.<br>잠시만 기다려 주세요.</p>
+                        </div>`;
+          setTimeout(render, 500);
+          return;
+        }
+      }
+
+      if (currentUser) {
+        renderProfile();
+      } else {
+        renderLogin();
+      }
+    }
+
+    function renderLogin() {
+      app.innerHTML = `
+                <div class="glass-container">
+                    <h1>별빛 로그인</h1>
+                    <form id="login-form">
+                        <div class="input-group">
+                            <label for="login_id">아이디</label>
+                            <input type="text" id="login_id" required autocomplete="username">
+                        </div>
+                        <div class="input-group">
+                            <label for="password">비밀번호</label>
+                            <input type="password" id="password" required autocomplete="current-password">
+                        </div>
+                        <button type="submit" class="btn-primary">로그인</button>
+                    </form>
+                    <p>계정이 없으신가요? <a href="#" id="go-signup">회원가입</a></p>
+                </div>
+            `;
+      document.getElementById('login-form').onsubmit = handleLogin;
+      document.getElementById('go-signup').onclick = (e) => { e.preventDefault(); renderSignup(); };
+    }
+
+    function renderSignup() {
+      app.innerHTML = `
+                <div class="glass-container">
+                    <h1>별빛 회원가입</h1>
+                    <form id="signup-form">
+                        <div class="input-group">
+                            <label for="login_id">아이디</label>
+                            <input type="text" id="login_id" required autocomplete="username">
+                        </div>
+                        <div class="input-group">
+                            <label for="password">비밀번호</label>
+                            <input type="password" id="password" required autocomplete="new-password">
+                        </div>
+                        <div class="input-group">
+                            <label for="email">이메일</label>
+                            <input type="email" id="email" required autocomplete="email">
+                        </div>
+                        <div class="input-group">
+                            <label for="phone_number">연락처</label>
+                            <input type="text" id="phone_number" placeholder="010-0000-0000">
+                        </div>
+                        <button type="submit" class="btn-primary">가입하기</button>
+                    </form>
+                    <p>이미 계정이 있나요? <a href="#" id="go-login">로그인</a></p>
+                </div>
+            `;
+      document.getElementById('signup-form').onsubmit = handleSignup;
+      document.getElementById('go-login').onclick = (e) => { e.preventDefault(); renderLogin(); };
+    }
+
+    function renderProfile() {
+      const hasName = !!currentUser["이름"];
+
+      if (hasName) {
+        app.innerHTML = `
+                <div class="glass-container">
+                    <h1>은하수 프로필</h1>
+                    <div style="margin-bottom: 20px;">
+                        <div class="info-item"><span>아이디:</span><span>${currentUser["아이디"]}</span></div>
+                        <div class="info-item"><span>이름:</span><span>${currentUser["이름"]}</span></div>
+                        <div class="info-item"><span>이메일:</span><span>${currentUser["이메일"]}</span></div>
+                        <div class="info-item"><span>연락처:</span><span>${currentUser["연락처"] || '미등록'}</span></div>
+                    </div>
+                    <button id="edit-profile-btn" class="btn-primary" style="margin-bottom: 10px;">상세 프로필 수정</button>
+                    <button id="logout-btn" class="btn-secondary">로그아웃</button>
+                </div>
+            `;
+      } else {
+        app.innerHTML = `
+                <div class="glass-container">
+                    <h1>프로필 등록 필요</h1>
+                    <p style="text-align: center; margin-bottom: 30px;">
+                        ${currentUser["아이디"]}님, 반가워요!<br>
+                        원활한 서비스 이용을 위해<br><strong>상세 프로필 정보</strong>를 등록해 주세요.
+                    </p>
+                    <button id="edit-profile-btn" class="btn-primary" style="margin-bottom: 10px;">상세 프로필 등록하기</button>
+                    <button id="logout-btn" class="btn-secondary">로그아웃</button>
+                </div>
+            `;
+      }
+
+      document.getElementById('edit-profile-btn').onclick = renderEditProfile;
+      document.getElementById('logout-btn').onclick = () => { currentUser = null; render(); };
+    }
+
+    function renderEditProfile() {
+      app.innerHTML = `
+                <div class="glass-container" style="max-width: 500px;">
+                    <h1>상세 프로필 설정</h1>
+                    <form id="edit-profile-form">
+                        <div class="input-group">
+                            <label>이름</label>
+                            <input type="text" name="full_name" value="${currentUser.이름 || ''}" placeholder="본명 입력">
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                            <div style="flex: 1;">
+                                <label>성별</label>
+                                <select name="gender" style="width:100%; padding:12px; border-radius:12px; background:rgba(0,0,0,0.5); border:1px solid var(--glass-border); color:white; outline:none; appearance: none; -webkit-appearance: none;">
+                                    <option value="" style="background: #1a1b3a; color: white;" ${!currentUser.성별 ? 'selected' : ''}>선택</option>
+                                    <option value="남성" style="background: #1a1b3a; color: white;" ${currentUser.성별 === '남성' ? 'selected' : ''}>남성</option>
+                                    <option value="여성" style="background: #1a1b3a; color: white;" ${currentUser.성별 === '여성' ? 'selected' : ''}>여성</option>
+                                </select>
+                            </div>
+                            <div style="flex: 1;">
+                                <label>결혼 여부</label>
+                                <select name="marital_status" style="width:100%; padding:12px; border-radius:12px; background:rgba(0,0,0,0.5); border:1px solid var(--glass-border); color:white; outline:none; appearance: none; -webkit-appearance: none;">
+                                    <option value="" style="background: #1a1b3a; color: white;" ${!currentUser.결혼여부 ? 'selected' : ''}>선택</option>
+                                    <option value="미혼" style="background: #1a1b3a; color: white;" ${currentUser.결혼여부 === '미혼' ? 'selected' : ''}>미혼</option>
+                                    <option value="기혼" style="background: #1a1b3a; color: white;" ${currentUser.결혼여부 === '기혼' ? 'selected' : ''}>기혼</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>생년월일 및 태어난 시간</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="date" name="birth_date" 
+                                       value="${currentUser.생년월일 || ''}" 
+                                       max="${new Date().toISOString().split('T')[0]}"
+                                       style="flex: 2; color-scheme: dark;">
+                                <input type="time" name="birth_time" 
+                                       value="${currentUser.태어난시간 || ''}" 
+                                       style="flex: 1; color-scheme: dark;">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>태어난 도시</label>
+                            <input type="text" name="birth_city" value="${currentUser.태어난도시 || ''}" placeholder="예: 서울특별시">
+                        </div>
+                        <div class="input-group">
+                            <label>현재 직업</label>
+                            <input type="text" name="occupation" value="${currentUser.직업 || ''}" placeholder="현재 하시는 일">
+                        </div>
+                        <div class="input-group">
+                            <label>주요 관심사</label>
+                            <textarea name="interests" style="width:100%; height:80px; padding:12px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); color:white; outline:none; resize:none;">${currentUser.관심사 || ''}</textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">정보 저장</button>
+                        <button type="button" id="back-profile-btn" class="btn-secondary" style="margin-top: 10px;">돌아가기</button>
+                    </form>
+                </div>
+            `;
+      document.getElementById('edit-profile-form').onsubmit = handleSaveProfile;
+      document.getElementById('back-profile-btn').onclick = renderProfile;
+    }
+
+    async function handleSaveProfile(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const updates = {
+        "이름": formData.get('full_name'),
+        "성별": formData.get('gender'),
+        "생년월일": formData.get('birth_date') || null,
+        "태어난시간": formData.get('birth_time') || null,
+        "태어난도시": formData.get('birth_city'),
+        "결혼여부": formData.get('marital_status'),
+        "직업": formData.get('occupation'),
+        "관심사": formData.get('interests')
+      };
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('회원')
+          .update(updates)
+          .eq('식별값', currentUser.식별값)
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        alert('상세 정보가 성공적으로 저장되었습니다.');
+        currentUser = data;
+        renderProfile();
+      } catch (err) {
+        console.error(err);
+        alert('저장 중 오류가 발생했습니다: ' + err.message);
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const login_id = e.target.login_id.value;
+      const password = e.target.password.value;
+
+      try {
+        const { data, error } = await supabaseClient.from('회원').select('*').eq('아이디', login_id).eq('비밀번호', password).single();
+        if (error || !data) {
+          console.error('Login failed:', error);
+          alert('아이디 또는 비밀번호가 올바르지 않습니다.');
+          return;
+        }
+        currentUser = data;
+        render();
+      } catch (err) {
+        console.error('Login exception:', err);
+        alert('오류가 발생했습니다.');
+      }
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      const 아이디 = e.target.login_id.value;
+      const 비밀번호 = e.target.password.value;
+      const 이메일 = e.target.email.value;
+      const 연락처 = e.target.phone_number.value;
+
+      try {
+        const { error } = await supabaseClient.from('회원').insert([{ 아이디, 비밀번호, 이메일, 연락처 }]);
+        if (error) { alert('이미 존재하거나 잘못된 정보입니다.'); return; }
+        alert('가입 완료! 로그인해 주세요.');
+        renderLogin();
+      } catch (err) { alert('오류가 발생했습니다.'); }
+    }
+
+    // 초기 실행: DOM이 준비되면 즉시 실행
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', render);
+    } else {
+      render();
+    }
+  </script>
+</body>
+
+</html>
